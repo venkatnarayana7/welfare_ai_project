@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+storage
+backend
+data
+docs
+kaggle
+*.log
+tsconfig.tsbuildinfo

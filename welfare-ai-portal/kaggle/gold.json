@@ -1,0 +1,724 @@
+[
+ {
+  "id": "kisan-amount",
+  "query": "How much money do farmers get every year under PM-KISAN?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PM-KISAN",
+    "contains": [
+     "6000",
+     "6,000"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kisan-instalments",
+  "query": "In how many instalments is the PM-KISAN money paid, and how often?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PM-KISAN",
+    "contains": [
+     "four months",
+     "three equal"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kisan-eligible",
+  "query": "Who is eligible for PM-KISAN benefits?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PM-KISAN",
+    "contains": [
+     "eligible"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kisan-excluded",
+  "query": "Which categories of people are not eligible for PM-KISAN?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PM-KISAN",
+    "contains": [
+     "Institutional",
+     "income tax",
+     "Constitutional"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kisan-aadhaar",
+  "query": "Is Aadhaar mandatory to get the PM-KISAN benefit?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PM-KISAN",
+    "contains": [
+     "Aadhaar"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kisan-land-transfer",
+  "query": "What happens to PM-KISAN eligibility when cultivable land is transferred on death of the owner?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PM-KISAN Clarification",
+    "contains": [
+     "succession",
+     "death"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kisan-family",
+  "query": "How does PM-KISAN define a farmer's family?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PM-KISAN",
+    "contains": [
+     "husband",
+     "minor children",
+     "family"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kisan-grievance",
+  "query": "Where can a farmer complain if the PM-KISAN payment is not received?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PM-KISAN",
+    "contains": [
+     "grievance",
+     "Grievance"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ap-pension-old-age",
+  "query": "What is the monthly old age pension in Andhra Pradesh after the 2024 increase?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "G.O.Ms.No.43",
+    "contains": [
+     "4000"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ap-pension-name",
+  "query": "What is the name of the Andhra Pradesh social security pension scheme now?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "G.O.Ms.No.43",
+    "contains": [
+     "NTR Bharosa"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ap-pension-categories",
+  "query": "Which categories of pensioners got a higher pension in Andhra Pradesh, such as widows and weavers?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "G.O.Ms.No.43",
+    "contains": [
+     "Widow",
+     "Weaver"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nsap-components",
+  "query": "What pension schemes come under the National Social Assistance Programme?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "National Social Assistance Programme",
+    "contains": [
+     "IGNOAPS",
+     "IGNWPS",
+     "IGNDPS"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nsap-old-age",
+  "query": "Who can get the Indira Gandhi old age pension and at what age?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "National Social Assistance Programme",
+    "contains": [
+     "IGNOAPS"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nsap-family-benefit",
+  "query": "Is there a benefit for a family when the main earning member dies?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "National Social Assistance Programme",
+    "contains": [
+     "Family Benefit",
+     "NFBS"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "apy-age",
+  "query": "What is the age limit to join the Atal Pension Yojana?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PMSBY",
+    "contains": [
+     "18",
+     "40"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "suraksha-premium",
+  "query": "What is the yearly premium of the Pradhan Mantri Suraksha Bima Yojana accident insurance?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PMSBY",
+    "contains": [
+     "Rs. 12",
+     "Rs.12",
+     "12"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmjay-identification",
+  "query": "How is a family identified as eligible for the Ayushman Bharat PM-JAY e-card?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "Beneficiary Identification",
+    "contains": [
+     "SECC",
+     "identification"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmjay-bring",
+  "query": "What should a beneficiary bring to be identified for Ayushman Bharat?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "Beneficiary Identification",
+    "contains": [
+     "bring",
+     "Aadhaar",
+     "document"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmjay-add-member",
+  "query": "Can a new family member be added to an existing Ayushman Bharat family?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "Beneficiary Identification",
+    "contains": [
+     "addition",
+     "Addition",
+     "added"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmjay-arogya-mitra",
+  "query": "What does a Pradhan Mantri Arogya Mitra do in a hospital?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "Arogya Mitra",
+    "contains": [
+     "Arogya Mitra"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmjay-helpdesk",
+  "query": "Where is the Ayushman Bharat help desk in a hospital?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "Arogya Mitra",
+    "contains": [
+     "Help Desk",
+     "help desk",
+     "Kiosk"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmjay-cover",
+  "query": "How much health coverage does a family get per year under PM-JAY?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "AB PM-JAY",
+    "contains": [
+     "5,00,000",
+     "5 lakh",
+     "500,000"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmayu-eligibility",
+  "query": "Who is eligible to buy or build a house under PMAY-Urban 2.0?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PMAY-Urban 2.0",
+    "contains": [
+     "Eligibility",
+     "EWS"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmayu-ews-income",
+  "query": "What is the annual income limit for EWS households in PMAY-Urban 2.0?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PMAY-Urban 2.0",
+    "contains": [
+     "3 lakh"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmayg-completed",
+  "query": "How many rural houses have been completed under PMAY-Gramin?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PMAY-G: Advancing",
+    "contains": [
+     "2.99 crore",
+     "completed"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmayg-selection",
+  "query": "How are beneficiaries selected for the rural housing scheme PMAY-G?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PMAY-G",
+    "contains": [
+     "SECC",
+     "selected",
+     "selection"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmayg-monitoring",
+  "query": "How is the construction of PMAY-G houses monitored with technology?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PMAY-G",
+    "contains": [
+     "geo-tag",
+     "AI",
+     "Awaas"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "svanidhi-first-loan",
+  "query": "What is the first loan amount for street vendors under PM SVANidhi?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "SVANidhi",
+    "contains": [
+     "15,000"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "svanidhi-third-loan",
+  "query": "How much is the third loan for a street vendor who repaid on time?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "SVANidhi",
+    "contains": [
+     "50,000"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "svanidhi-period",
+  "query": "Until when can street vendors get loans under the restructured SVANidhi scheme?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "SVANidhi",
+    "contains": [
+     "2030"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "svanidhi-credit-card",
+  "query": "Do street vendors get a credit card under PM SVANidhi?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "SVANidhi",
+    "contains": [
+     "Credit Card",
+     "credit card"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "te-kisan-amount",
+  "query": "రైతులకు ఏడాదికి ఎంత ఆర్థిక సహాయం అందుతుంది?",
+  "language": "te",
+  "expect": [
+   {
+    "doc": "PM-KISAN",
+    "contains": [
+     "6000",
+     "6,000"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "te-pension-amount",
+  "query": "వృద్ధాప్య పింఛను ఎంత ఇస్తారు?",
+  "language": "te",
+  "expect": [
+   {
+    "doc": "G.O.Ms.No.43",
+    "contains": [
+     "4000"
+    ]
+   },
+   {
+    "doc": "National Social Assistance Programme",
+    "contains": [
+     "IGNOAPS"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "te-ayushman-card",
+  "query": "ఆయుష్మాన్ భారత్ కార్డు కోసం ఎలా గుర్తిస్తారు?",
+  "language": "te",
+  "expect": [
+   {
+    "doc": "AB PM-JAY",
+    "contains": [
+     "identification",
+     "SECC",
+     "e-card"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "te-svanidhi",
+  "query": "వీధి వ్యాపారులకు రుణం ఎంత లభిస్తుంది?",
+  "language": "te",
+  "expect": [
+   {
+    "doc": "SVANidhi",
+    "contains": [
+     "15,000",
+     "loan"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "te-pmay-urban",
+  "query": "పట్టణ పేదలు ఇల్లు కట్టుకోవడానికి ఎవరు అర్హులు?",
+  "language": "te",
+  "expect": [
+   {
+    "doc": "PMAY-Urban 2.0",
+    "contains": [
+     "EWS",
+     "Eligibility"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "te-pmay-gramin",
+  "query": "గ్రామీణ ప్రాంతాల్లో ఎన్ని ఇళ్లు పూర్తయ్యాయి?",
+  "language": "te",
+  "expect": [
+   {
+    "doc": "PMAY-G: Advancing",
+    "contains": [
+     "completed",
+     "2.99 crore"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vbgramg-days",
+  "query": "How many days of guaranteed wage employment does a rural household get under the VB-G RAM G Act?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "G RAM G",
+    "contains": [
+     "125 days"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vbgramg-start",
+  "query": "From which date did the VB-G RAM G Act come into force?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "Gazette notification",
+    "contains": [
+     "1st day of July"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vbgramg-allowance",
+  "query": "What unemployment allowance is paid if work is not provided under VB-G RAM G?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "G RAM G",
+    "contains": [
+     "unemployment allowance"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vbgramg-funding",
+  "query": "How is the cost of the rural employment guarantee shared between the Centre and the states?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "G RAM G",
+    "contains": [
+     "60:40"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vbgramg-jobcard",
+  "query": "Do the old MGNREGA job cards still work under the new Act?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "G RAM G",
+    "contains": [
+     "continue to remain valid"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vishwakarma-voucher",
+  "query": "How much money does PM Vishwakarma give artisans to buy tools?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PM Vishwakarma",
+    "contains": [
+     "15,000"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vishwakarma-interest",
+  "query": "What interest rate is charged on PM Vishwakarma loans?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PM Vishwakarma",
+    "contains": [
+     "5%"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vishwakarma-trades",
+  "query": "How many traditional trades are covered under PM Vishwakarma?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PM Vishwakarma",
+    "contains": [
+     "18 traditional",
+     "18 trades"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmegp-age",
+  "query": "What is the minimum age to apply for PMEGP and is there an income limit?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PMEGP",
+    "contains": [
+     "18 years"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmegp-subsidy",
+  "query": "What subsidy does PMEGP give to a general category entrepreneur in a rural area?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PMEGP",
+    "contains": [
+     "25%"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmegp-max-cost",
+  "query": "What is the maximum project cost under PMEGP?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PMEGP",
+    "contains": [
+     "50 lakh",
+     "50 Lakh"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pmegp-education",
+  "query": "Is any educational qualification needed for a large PMEGP project?",
+  "language": "en",
+  "expect": [
+   {
+    "doc": "PMEGP",
+    "contains": [
+     "VIII"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "te-vbgramg-days",
+  "query": "గ్రామీణ ఉపాధి హామీ కింద ఏడాదికి ఎన్ని రోజుల పని హామీ ఇస్తారు?",
+  "language": "te",
+  "expect": [
+   {
+    "doc": "G RAM G",
+    "contains": [
+     "125 days"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "te-vishwakarma",
+  "query": "విశ్వకర్మ పథకం కింద పనిముట్ల కొనుగోలుకు ఎంత సహాయం ఇస్తారు?",
+  "language": "te",
+  "expect": [
+   {
+    "doc": "PM Vishwakarma",
+    "contains": [
+     "15,000"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "te-pmegp",
+  "query": "స్వయం ఉపాధి కోసం రుణంపై ఎంత సబ్సిడీ లభిస్తుంది?",
+  "language": "te",
+  "expect": [
+   {
+    "doc": "PMEGP",
+    "contains": [
+     "subsidy",
+     "Subsidy"
+    ]
+   }
+  ]
+ }
+]

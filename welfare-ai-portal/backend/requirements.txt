@@ -1,0 +1,21 @@
+# Welfare AI Framework - backend (Tech Stack DRD s3: Python + FastAPI + Pydantic, PostgreSQL + pgvector, Redis)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2
+pydantic-settings>=2
+email-validator>=2
+sqlalchemy>=2
+psycopg[binary]>=3.2
+pgvector>=0.3
+pyjwt>=2.9
+bcrypt>=4.2
+redis>=5
+alembic>=1.13             # schema migrations
+sentence-transformers>=3  # embedding model runner (inference only; torch CPU build)
+pymupdf>=1.24      # PDF text extraction (DRD s3)
+pyyaml>=6
+python-multipart>=0.0.9   # admin file upload
+
+# tests
+pytest>=8
+httpx>=0.27

@@ -1,0 +1,22 @@
+# The citizen-facing website (Next.js) as a production image.   docker compose -f docker-compose.prod.yml up -d --build
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+# next.config.ts bakes the /api/v1 -> backend forwarding in at build time
+ARG BACKEND_URL=http://backend:8000
+ENV BACKEND_URL=$BACKEND_URL NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+COPY --from=build /app/package.json /app/package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/.next ./.next
+COPY --from=build /app/public ./public
+COPY --from=build /app/next.config.ts ./next.config.ts
+USER node
+EXPOSE 3000
+CMD ["npx", "next", "start"]

@@ -1,0 +1,28 @@
+WELFARE AI | Windows capstone
+
+Double-click START-WELFARE-AI.bat and keep the window open. The first
+start may take several minutes. The browser opens automatically at
+http://127.0.0.1:3000 or the next available port shown in the window.
+Leave port 8000 free. Press Ctrl+C in the launcher window to stop.
+
+No login, Docker or hosting is needed. Try asking "What is PM-KISAN?"
+in English or Telugu. Open a citation to see the saved official PDF.
+
+The website, search and temporary database run on this PC. Live Groq
+answers need internet and GROQ_API_KEY in the project .env file.
+Groq receives the question, relevant passages and derived checks.
+Avoid personal identifiers. Never include .env in a shared project zip.
+
+The default mode checks registered government PDF links when due
+every 24 hours while running or on the next launch. Changed PDFs wait
+for review in storage/local-updates. See report.json there for errors.
+Answers use the reviewed snapshot. Check current rules before applying.
+
+OPTIONAL MODES (from a terminal in this folder)
+START-WELFARE-AI.bat --search    Offline PDF search and eligibility
+START-WELFARE-AI.bat --demo      Rules demo without the search model
+START-WELFARE-AI.bat --smoke     Test live answers and exit
+
+On another PC install Python 3.11 with the Windows py launcher and
+allow internet for first-time dependency setup. Keep the data and
+storage folders with the project. See README.md for E5 model setup.

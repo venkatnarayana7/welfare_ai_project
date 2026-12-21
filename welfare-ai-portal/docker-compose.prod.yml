@@ -1,0 +1,107 @@
+# Production-style deployment (roadmap phase 9). One command on any Linux server with Docker:
+#
+#   cp .env.production.example .env      # then fill in the secrets (see the comments inside)
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Differences from docker-compose.yml (local development):
+#   * only the web entrance (Caddy, ports 80/443) is reachable from outside; database, cache, API and site are on a private network
+#   * APP_ENV=production: the API refuses to start with the development JWT secret
+#   * the database password, JWT secret and Groq key come from .env, never from this file
+#   * services restart on failure; the database and the storage folder live in named/host volumes you can back up
+# Backup and update steps: docs/DEPLOYMENT.md
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: welfare
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: welfare
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U welfare -d welfare"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://welfare:${POSTGRES_PASSWORD}@db:5432/welfare
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (python -c "import secrets; print(secrets.token_urlsafe(48))")}
+      CORS_ORIGINS: https://${SITE_ADDRESS:-localhost}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      STORAGE_DIR: /srv/storage
+      EMBEDDING_MODEL: /srv/e5
+      HF_HUB_OFFLINE: "1"
+      OMP_NUM_THREADS: "4"
+      GROQ_API_KEY: ${GROQ_API_KEY:?set GROQ_API_KEY in .env}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      GROQ_FALLBACK_MODEL: ${GROQ_FALLBACK_MODEL:-openai/gpt-oss-20b}
+    volumes:
+      - ./data:/data:ro
+      - ./storage/e5:/srv/e5:ro
+      - ./storage/production:/srv/storage
+    networks: [private]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request; checks=json.load(urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=4)); exit(int(checks['status']!='ok'))"]
+      interval: 15s
+      timeout: 6s
+      retries: 10
+      start_period: 90s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        BACKEND_URL: http://backend:8000
+    restart: unless-stopped
+    networks: [private]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine           # HTTPS in front of everything (automatic certificate when SITE_ADDRESS is a real domain)
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks: [private]
+    depends_on:
+      - web
+
+networks:
+  private:
+
+volumes:
+  pgdata:
+  caddy_data:

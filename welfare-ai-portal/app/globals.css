@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/*
+ * SCALING MODEL
+ * The reference design is a 1920 × 1000 desktop view. Every dimension in the
+ * components is written in rem where 1rem = 16px of that 1920 canvas, and the
+ * root font-size tracks the viewport (100vw / 120). The page therefore keeps
+ * identical proportions at any desktop width — at 1920px it is 1:1, at 1280px
+ * it is the two-thirds-scale view used in the reference screenshot.
+ * --text-scale is driven by the accessibility widget.
+ */
+:root {
+  --text-scale: 1;
+}
+
+html {
+  font-size: calc(16px * var(--text-scale));
+}
+
+@media (min-width: 1024px) {
+  html {
+    font-size: calc(clamp(10.5px, 100vw / 120, 22px) * var(--text-scale));
+  }
+}
+
+/* The full-screen chat uses ordinary 16px sizing (not the home page's width-scaled canvas); the accessibility text-size control still applies. */
+html.chat-page {
+  font-size: calc(18px * var(--text-scale));
+}
+
+@theme inline {
+  --font-sans: var(--font-open-sans), var(--font-noto-telugu), ui-sans-serif,
+    system-ui, sans-serif;
+
+  --color-hero: #362f2b; /* flat hero background — no image, no gradient */
+  --color-bar: #212121;
+  --color-stats: #141316;
+  --color-field: #e8e8e8;
+  --color-placeholder: #626262;
+  --color-brand: #cf1415;
+  --color-brand-hover: #b81012;
+  --color-saffron: #e65f0f;
+  --color-a11y: #0079ff;
+  --color-divider: #8f1117;
+  --color-stat-label: #a9a9ab;
+  --color-ink: #1b1b1b;
+}
+
+body {
+  background: #141316;
+  color: #fff;
+  font-family: var(--font-open-sans), var(--font-noto-telugu), ui-sans-serif,
+    system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus everywhere (Stack §2.2 — keyboard support). */
+:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.on-light :focus-visible {
+  outline-color: #0b57d0;
+}
+
+/* High-contrast mode toggled by the accessibility widget. */
+html.hc .hero-bg {
+  background: #000000;
+}
+html.hc .nav-pill {
+  background: #ffffff;
+}
+html.hc .quick-pill {
+  border-color: #ffffff;
+}
+html.hc .stat-label {
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

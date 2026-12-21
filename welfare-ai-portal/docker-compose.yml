@@ -1,0 +1,60 @@
+# Welfare AI Framework - local services (Tech Stack DRD s10 "virtualized prototype").
+#   docker compose up --build        start database, cache and API
+#   http://localhost:8000/docs       API explorer       http://localhost:8000/health   readiness
+# The Next.js site runs separately:  npm run dev  (http://localhost:3000)  or START-WELFARE-AI.bat
+# Later phases add the ingestion worker (DRD s10 "Worker") to this file.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16        # PostgreSQL 16 with the pgvector extension (DRD s3)
+    environment:
+      POSTGRES_USER: welfare
+      POSTGRES_PASSWORD: welfare
+      POSTGRES_DB: welfare
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U welfare -d welfare"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine                # cache, rate limits, later the job queue (DRD s3)
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://welfare:welfare@db:5432/welfare
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me-before-any-deploy}
+      CORS_ORIGINS: http://localhost:3000
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      STORAGE_DIR: /srv/storage
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      GROQ_FALLBACK_MODEL: ${GROQ_FALLBACK_MODEL:-openai/gpt-oss-20b}
+    volumes:
+      - ./data:/data                # eligibility rules, Telugu wording, manifest, evaluation sets (the code looks for /data)
+      - ./storage:/srv/storage      # original source files + parsed text (shared with the host CLI)
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:

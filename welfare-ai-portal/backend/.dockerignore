@@ -1,0 +1,8 @@
+.venv
+.capstone-env
+__pycache__
+*.pyc
+.pytest_cache
+tests
+.env
+pg-local

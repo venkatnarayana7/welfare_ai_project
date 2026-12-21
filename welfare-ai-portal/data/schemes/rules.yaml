@@ -1,0 +1,411 @@
+# Eligibility rules (roadmap phase 4; DRD s5 EligibilityRule, s6.1 "retain source chunks as authority").
+#
+# Every rule carries the exact passage of a VERIFIED document it comes from (document title substring, page, quote).
+# `python -m app.eligibility.cli validate` fails if any quote is not found on that page, so a rule cannot be invented
+# or silently drift from its source. A rule only decides "not eligible" when the document states a condition that the
+# citizen's profile can answer; anything else is a `verify` item shown as "please check" (never a guess).
+#
+# kind       require  must be satisfied                       -> violated means NOT ELIGIBLE
+#            exclude  if the citizen matches it               -> NOT ELIGIBLE
+#            support  soft match, raises the fit score only
+#            verify   cannot be read from the profile         -> keeps the result at "possibly eligible"
+# attribute  age | income | occupation | state | area_type | social_category
+# operator   gte lte between in eq        (income values are annual rupees; bands in app/vocab.py)
+#
+# Profile limits: only the five factors of the papers exist (age, income, occupation, location, social category),
+# so poverty-line status, owning land, being a widow, disability etc. are deliberately `verify` items.
+
+schemes:
+
+  # =============================================================== Financial Assistance
+  - key: pm-kisan
+    name: PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)
+    sector: Financial Assistance
+    level: central
+    summary: Income support of Rs 6,000 a year, paid in three instalments, to landholding farmer families.
+    source_titles: ["PM-KISAN Operational Guidelines (Revised)", "PM-KISAN Frequently Asked Questions", "PM-KISAN Clarification"]
+    rules:
+      - key: landholding
+        kind: verify
+        description: Your family holds cultivable land recorded in the state land records.
+        evidence: [{document: "PM-KISAN Operational Guidelines (Revised)", page: 2, quote: "all landholding farmers’ families in the country, having cultivable land"}]
+      - key: not-professional
+        kind: exclude
+        attribute: occupation
+        operator: in
+        value: [professional]
+        description: Registered professionals practising their profession (doctors, engineers, lawyers, chartered accountants, architects) are excluded.
+        evidence: [{document: "PM-KISAN Operational Guidelines (Revised)", page: 3, quote: "Professionals like Doctors, Engineers, Lawyers, Chartered Accountants, and Architects"}]
+      - key: no-excluded-holders
+        kind: verify
+        description: The holder is not an institutional landholder, a holder of a constitutional post, a Minister / MP / MLA / Mayor, or a non-resident Indian.
+        evidence:
+          - {document: "PM-KISAN Operational Guidelines (Revised)", page: 2, quote: "All Institutional Land holders"}
+          - {document: "PM-KISAN Operational Guidelines (Revised)", page: 2, quote: "Former and present holders of constitutional posts"}
+          - {document: "PM-KISAN Operational Guidelines (Revised)", page: 3, quote: "Non-resident Indians (NRIs)"}
+      - key: no-excluded-income
+        kind: verify
+        description: No family member is a serving or retired government employee (multi-tasking, Class IV and Group D staff are not excluded), a pensioner drawing Rs 10,000 a month or more, or someone who paid income tax in the last assessment year.
+        evidence:
+          - {document: "PM-KISAN Operational Guidelines (Revised)", page: 2, quote: "All serving or retired officers and employees of Central / State Government Ministries / Offices / Departments"}
+          - {document: "PM-KISAN Operational Guidelines (Revised)", page: 3, quote: "retired pensioners whose monthly pension is Rs.10,000/- or more"}
+          - {document: "PM-KISAN Operational Guidelines (Revised)", page: 3, quote: "All Persons who paid Income Tax in last assessment year"}
+      - key: farmer
+        kind: support
+        attribute: occupation
+        operator: in
+        value: [farmer]
+        description: Farmers are the intended beneficiaries.
+        evidence: [{document: "PM-KISAN Operational Guidelines (Revised)", page: 2, quote: "provide income support to all landholding farmers’ families"}]
+
+  - key: pm-svanidhi
+    name: PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)
+    sector: Financial Assistance
+    level: central
+    summary: Working-capital loans for street vendors - first loan up to Rs 15,000, then Rs 25,000, then Rs 50,000 if repaid on time.
+    source_titles: ["SVANidhi: Empowering Street Vendors"]
+    rules:
+      - key: vendor
+        kind: require
+        attribute: occupation
+        operator: in
+        value: [street_vendor, self_employed]
+        description: You work as a street vendor (self-employed).
+        evidence: [{document: "SVANidhi: Empowering Street Vendors", page: 1, quote: "aims to benefit 1.15 crore street vendors"}]
+      - key: is-street-vendor
+        kind: verify
+        description: Your business is street vending.
+        evidence: [{document: "SVANidhi: Empowering Street Vendors", page: 1, quote: "Street vending, a source of self-employment"}]
+      - key: town-covered
+        kind: verify
+        description: Your town is covered by the scheme (it is being extended from statutory towns to census towns and peri-urban areas).
+        evidence: [{document: "SVANidhi: Empowering Street Vendors", page: 2, quote: "coverage is being expanded beyond statutory towns to census towns, peri-urban areas, etc."}]
+
+  # =============================================================== Social Security
+  - key: ntr-bharosa
+    name: NTR Bharosa Pension Scheme
+    sector: Social Security
+    level: state
+    state: Andhra Pradesh
+    summary: Monthly pension of Rs 4,000 for listed groups (Rs 6,000 for persons with disability, more for fully disabled and some chronic illnesses) in Andhra Pradesh.
+    source_titles: ["G.O.Ms.No.43"]
+    rules:
+      - key: in-andhra-pradesh
+        kind: require
+        attribute: state
+        operator: in
+        value: [Andhra Pradesh]
+        description: You live in Andhra Pradesh (this is a Government of Andhra Pradesh pension).
+        evidence: [{document: "G.O.Ms.No.43", page: 1, quote: "GOVERNMENT OF ANDHRA PRADESH"}]
+      - key: listed-category
+        kind: verify
+        description: You belong to a listed category - old age, widow, weaver, toddy tapper, fisherman, single woman, traditional cobbler, transgender, ART (PLHIV), dappu artist, artist, person with disability, or a listed chronic illness.
+        evidence: [{document: "G.O.Ms.No.43", page: 1, quote: "OAP, Widow, Weavers, Toddy Toppers, Fishermen, Single Women, Traditional Cobblers, Transgender, ART(PLHIV), Dappu Artists"}]
+      - key: other-conditions
+        kind: verify
+        description: Further conditions (such as age and the ration card / poverty-line requirement) are not listed in the Government Order - confirm them with the pension authorities.
+        evidence: [{document: "G.O.Ms.No.43", page: 1, quote: "Enhancement of the existing pension amount for different categories of pensioners"}]
+      - key: named-occupation
+        kind: support
+        attribute: occupation
+        operator: in
+        value: [weaver, fisherman, toddy_tapper, cobbler]
+        description: Weavers, fishermen, toddy tappers and traditional cobblers are named categories.
+        evidence: [{document: "G.O.Ms.No.43", page: 1, quote: "Weavers, Toddy Toppers, Fishermen"}]
+
+  - key: ignoaps
+    name: Indira Gandhi National Old Age Pension Scheme (IGNOAPS)
+    sector: Social Security
+    level: central
+    summary: Central pension of Rs 200 a month (Rs 500 from age 80) for older people from families below the poverty line; states may add more.
+    source_titles: ["National Social Assistance Programme (PIB backgrounder)"]
+    rules:
+      - key: age-60
+        kind: require
+        attribute: age
+        operator: gte
+        value: 60
+        description: You are 60 years or older.
+        evidence: [{document: "National Social Assistance Programme (PIB backgrounder)", page: 3, quote: "individuals between 60 and 79 years of age receive Rs.200 per month from the Central Government"}]
+      - key: bpl
+        kind: verify
+        description: Your family lives below the poverty line (BPL).
+        evidence: [{document: "National Social Assistance Programme (PIB backgrounder)", page: 1, quote: "extends financial support to individuals living below poverty line (BPL)"}]
+
+  - key: igwps
+    name: Indira Gandhi National Widow Pension Scheme (IGNWPS)
+    sector: Social Security
+    level: central
+    summary: Central pension of Rs 300 a month (Rs 500 from age 80) for widows from families below the poverty line.
+    source_titles: ["National Social Assistance Programme (PIB backgrounder)"]
+    rules:
+      - key: age-40
+        kind: require
+        attribute: age
+        operator: gte
+        value: 40
+        description: You are 40 years or older.
+        evidence: [{document: "National Social Assistance Programme (PIB backgrounder)", page: 3, quote: "widows aged between 40 and 79years"}]
+      - key: widow
+        kind: verify
+        description: You are a widow.
+        evidence: [{document: "National Social Assistance Programme (PIB backgrounder)", page: 3, quote: "financial assistance is extended to widows"}]
+      - key: bpl
+        kind: verify
+        description: Your family lives below the poverty line (BPL).
+        evidence: [{document: "National Social Assistance Programme (PIB backgrounder)", page: 3, quote: "belong to families living below the poverty line"}]
+
+  - key: igndps
+    name: Indira Gandhi National Disability Pension Scheme (IGNDPS)
+    sector: Social Security
+    level: central
+    summary: Central pension of Rs 300 a month (Rs 500 from age 80) for people with severe or multiple disabilities from families below the poverty line.
+    source_titles: ["National Social Assistance Programme (PIB backgrounder)"]
+    rules:
+      - key: age-18
+        kind: require
+        attribute: age
+        operator: gte
+        value: 18
+        description: You are 18 years or older.
+        evidence: [{document: "National Social Assistance Programme (PIB backgrounder)", page: 4, quote: "individuals aged between 18 and 79 years"}]
+      - key: disability
+        kind: verify
+        description: You have a severe or multiple disability.
+        evidence: [{document: "National Social Assistance Programme (PIB backgrounder)", page: 4, quote: "who have severe or multiple disabilities"}]
+      - key: bpl
+        kind: verify
+        description: Your family lives below the poverty line (BPL).
+        evidence: [{document: "National Social Assistance Programme (PIB backgrounder)", page: 4, quote: "belong to families living below the poverty line"}]
+
+  - key: nfbs
+    name: National Family Benefit Scheme (NFBS)
+    sector: Social Security
+    level: central
+    summary: One-time Rs 20,000 to a household below the poverty line when its primary breadwinner (aged 18-59) dies.
+    source_titles: ["National Social Assistance Programme (PIB backgrounder)"]
+    rules:
+      - key: bpl-household
+        kind: verify
+        description: Your household lives below the poverty line (BPL).
+        evidence: [{document: "National Social Assistance Programme (PIB backgrounder)", page: 4, quote: "a household living below the poverty line becomes eligible for lump sum financial assistance"}]
+      - key: breadwinner
+        kind: verify
+        description: The primary breadwinner of the household has died, aged between 18 and 59.
+        evidence: [{document: "National Social Assistance Programme (PIB backgrounder)", page: 4, quote: "death of its primary breadwinner, provided the deceased was between 18 and 59 years of age"}]
+
+  - key: pmsby
+    name: Pradhan Mantri Suraksha Bima Yojana (PMSBY)
+    sector: Social Security
+    level: central
+    summary: Accident insurance - Rs 2 lakh for accidental death or disability (Rs 1 lakh for partial disability) for a small yearly premium.
+    source_titles: ["Press Note - Launch of PMSBY"]
+    rules:
+      - key: age-18-70
+        kind: require
+        attribute: age
+        operator: between
+        value: [18, 70]
+        description: You are between 18 and 70 years old.
+        evidence: [{document: "Press Note - Launch of PMSBY", page: 1, quote: "all savings bank account holders in the age group of 18 to 70 years"}]
+      - key: bank-account
+        kind: verify
+        description: You have a savings bank account (the premium is auto-debited from it).
+        evidence: [{document: "Press Note - Launch of PMSBY", page: 1, quote: "all savings bank account holders in the age group of 18 to 70 years"}]
+
+  - key: pmjjby
+    name: Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY)
+    sector: Social Security
+    level: central
+    summary: Life insurance of Rs 2 lakh for death by any cause, for Rs 330 a year.
+    source_titles: ["Press Note - Launch of PMSBY"]
+    rules:
+      - key: age-18-50
+        kind: require
+        attribute: age
+        operator: between
+        value: [18, 50]
+        description: You are between 18 and 50 years old.
+        evidence: [{document: "Press Note - Launch of PMSBY", page: 1, quote: "all savings bank account holders in the age group of 18 to 50 years"}]
+      - key: bank-account
+        kind: verify
+        description: You have a savings bank account (the premium is auto-debited from it).
+        evidence: [{document: "Press Note - Launch of PMSBY", page: 1, quote: "all savings bank account holders in the age group of 18 to 50 years"}]
+
+  - key: apy
+    name: Atal Pension Yojana (APY)
+    sector: Social Security
+    level: central
+    summary: Fixed monthly pension of Rs 1,000 to Rs 5,000 from age 60, for contributions started between age 18 and 40.
+    source_titles: ["Press Note - Launch of PMSBY"]
+    rules:
+      - key: age-18-40
+        kind: require
+        attribute: age
+        operator: between
+        value: [18, 40]
+        description: You are between 18 and 40 years old (the entry age).
+        evidence: [{document: "Press Note - Launch of PMSBY", page: 1, quote: "entering at an age between 18 and 40 years"}]
+      - key: bank-account
+        kind: verify
+        description: You have a bank account (the contribution is auto-debited from it).
+        evidence: [{document: "Press Note - Launch of PMSBY", page: 1, quote: "open to bank account holders in the prescribed age group"}]
+
+  # =============================================================== Healthcare
+  - key: pm-jay
+    name: Ayushman Bharat PM-JAY (AB PM-JAY)
+    sector: Healthcare
+    level: central
+    summary: Health cover of Rs 5 lakh per family per year for poor, deprived families identified from the SECC data.
+    source_titles: ["Beneficiary Identification Guidelines", "Guidelines for Pradhan Mantri Arogya Mitra"]
+    rules:
+      - key: secc-list
+        kind: verify
+        description: Your family is on the SECC-based list of poor, deprived rural families or identified urban worker categories (or was an RSBY-enrolled family). These guidelines predate later expansions - check the current official source.
+        evidence: [{document: "Beneficiary Identification Guidelines", page: 3, quote: "poor, deprived rural families and identified occupational category of urban workers’ families as per the latest Socio-Economic Caste Census (SECC) data"}]
+
+  # =============================================================== Housing
+  - key: pmay-u2
+    name: Pradhan Mantri Awas Yojana - Urban 2.0 (PMAY-U 2.0)
+    sector: Housing
+    level: central
+    summary: Help to buy or build a house for urban families - EWS (income up to Rs 3 lakh), LIG (Rs 3-6 lakh) and MIG (Rs 6-9 lakh).
+    source_titles: ["PMAY-Urban 2.0 launch background note"]
+    rules:
+      - key: urban
+        kind: require
+        attribute: area_type
+        operator: eq
+        value: urban
+        description: You live in an urban area.
+        evidence: [{document: "PMAY-Urban 2.0 launch background note", page: 1, quote: "for eligible urban poor and middle-class families"}]
+      - key: income-9-lakh
+        kind: require
+        attribute: income
+        operator: lte
+        value: 900000
+        description: Your family's annual income is up to Rs 9 lakh (EWS up to 3 lakh, LIG 3-6 lakh, MIG 6-9 lakh).
+        evidence: [{document: "PMAY-Urban 2.0 launch background note", page: 1, quote: "MIG households are families with an annual income from ₹6 lakh up to ₹9 lakh"}]
+      - key: no-pucca-house
+        kind: verify
+        description: Your family has no pucca house anywhere in the country.
+        evidence: [{document: "PMAY-Urban 2.0 launch background note", page: 1, quote: "having no pucca house anywhere in the country are eligible"}]
+
+  - key: pmay-g
+    name: Pradhan Mantri Awaas Yojana - Gramin (PMAY-G)
+    sector: Housing
+    level: central
+    summary: A pucca house with basic amenities for houseless families and those in kutcha or dilapidated houses in rural areas (Rs 1.20 lakh in plains, Rs 1.30 lakh in hilly and difficult areas, per the 2021 booklet).
+    source_titles: ["PMAY-G: Advancing Housing for All in Rural India", "PMAY-G: A Door to Dignity"]
+    rules:
+      - key: rural
+        kind: require
+        attribute: area_type
+        operator: eq
+        value: rural
+        description: You live in a rural area.
+        evidence: [{document: "PMAY-G: Advancing Housing for All in Rural India", page: 1, quote: "PMAY-G: Advancing Housing for All in Rural India"}]
+      - key: houseless-or-kutcha
+        kind: verify
+        description: Your family is houseless or lives in a temporary (kutcha) or dilapidated house.
+        evidence: [{document: "PMAY-G: Advancing Housing for All in Rural India", page: 1, quote: "all houseless households and those living in temporary (kutcha) or dilapidated homes"}]
+      - key: on-selection-list
+        kind: verify
+        description: Your household is on the selection list (SECC 2011 housing-deprivation data / Awaas+ survey) validated by the Gram Sabha.
+        evidence: [{document: "PMAY-G: A Door to Dignity", page: 20, quote: "selected on the basis of housing deprivation parameters in the SECC 2011 data and the list of beneficiaries is validated by the Gram Sabha"}]
+
+  # =============================================================== Employment
+  - key: vb-g-ram-g
+    name: VB-G RAM G (Viksit Bharat - Guarantee for Rozgar and Ajeevika Mission (Gramin))
+    sector: Employment
+    level: central
+    summary: 125 days of guaranteed wage employment a year for rural households whose adult members volunteer for unskilled manual work.
+    source_titles: ["VB-G RAM G Act, 2025 - operationalisation", "Viksit Bharat - G RAM G Act 2025", "Gazette notification S.O. 2382(E)"]
+    rules:
+      - key: rural
+        kind: require
+        attribute: area_type
+        operator: eq
+        value: rural
+        description: You live in a rural area.
+        evidence: [{document: "VB-G RAM G Act, 2025 - operationalisation", page: 2, quote: "to every rural household whose adult members volunteer to undertake unskilled manual work"}]
+      - key: willing-manual-work
+        kind: verify
+        description: Adult members of your household are willing to do unskilled manual work.
+        evidence: [{document: "VB-G RAM G Act, 2025 - operationalisation", page: 2, quote: "whose adult members volunteer to undertake unskilled manual work"}]
+      - key: job-card
+        kind: verify
+        description: Register at your Gram Panchayat for a job card (existing e-KYC-verified MGNREGA cards stay valid until new cards are issued).
+        evidence: [{document: "VB-G RAM G Act, 2025 - operationalisation", page: 3, quote: "Workers who do not currently possess Job Cards may apply at the Gram Panchayat level"}]
+
+  - key: pm-vishwakarma
+    name: PM Vishwakarma Scheme
+    sector: Employment
+    level: central
+    summary: Recognition, skill training with a Rs 500-a-day stipend, a Rs 15,000 tool voucher and collateral-free loans at 5% for traditional artisans.
+    source_titles: ["PM Vishwakarma Scheme: Honouring Heritage"]
+    rules:
+      - key: age-18
+        kind: require
+        attribute: age
+        operator: gte
+        value: 18
+        description: You are at least 18 years old.
+        evidence: [{document: "PM Vishwakarma Scheme: Honouring Heritage", page: 3, quote: "Minimum age should be 18 years on the date of registration"}]
+      - key: not-government-employee
+        kind: exclude
+        attribute: occupation
+        operator: in
+        value: [government_employee]
+        description: You or a family member must not be employed in government service.
+        evidence: [{document: "PM Vishwakarma Scheme: Honouring Heritage", page: 3, quote: "should not be employed in government service"}]
+      - key: traditional-trade
+        kind: verify
+        description: You work with your hands and tools in one of the 18 family-based traditional trades.
+        evidence: [{document: "PM Vishwakarma Scheme: Honouring Heritage", page: 3, quote: "Engaged in one of the mentioned 18 family-based traditional trades"}]
+      - key: no-recent-loan
+        kind: verify
+        description: You have taken no similar government credit-based scheme loan for self-employment in the past 5 years.
+        evidence: [{document: "PM Vishwakarma Scheme: Honouring Heritage", page: 3, quote: "No loans should have been availed under a similar credit-based scheme of the Central/State government"}]
+      - key: one-per-family
+        kind: verify
+        description: Only one member of the family (husband, wife and unmarried children) is registered.
+        evidence: [{document: "PM Vishwakarma Scheme: Honouring Heritage", page: 3, quote: "restricted to one member of the family only"}]
+      - key: artisan
+        kind: support
+        attribute: occupation
+        operator: in
+        value: [artisan]
+        description: Traditional artisans and craftspeople are the intended beneficiaries.
+        evidence: [{document: "PM Vishwakarma Scheme: Honouring Heritage", page: 2, quote: "individuals engaged in traditional skills and manual trades"}]
+
+  - key: pmegp
+    name: Prime Minister's Employment Generation Programme (PMEGP)
+    sector: Employment
+    level: central
+    summary: Credit-linked subsidy of 15-35% of project cost (project cost up to Rs 50 lakh in manufacturing) for new micro-enterprises; no income ceiling.
+    source_titles: ["Salient Features of Revised PMEGP", "PMEGP summary"]
+    rules:
+      - key: age-18
+        kind: require
+        attribute: age
+        operator: gte
+        value: 18
+        description: You are above 18 years of age.
+        evidence: [{document: "Salient Features of Revised PMEGP", page: 2, quote: "Any individual, above 18 years of age"}]
+      - key: new-project
+        kind: verify
+        description: The project is new (existing units are not eligible).
+        evidence: [{document: "Salient Features of Revised PMEGP", page: 2, quote: "Assistance under the Scheme is available only for new projects"}]
+      - key: no-other-subsidy
+        kind: verify
+        description: You have not already received a government subsidy for this unit under another scheme.
+        evidence: [{document: "Salient Features of Revised PMEGP", page: 3, quote: "have already availed Government Subsidy under any other scheme of Government of India or State Government are not eligible"}]
+      - key: one-per-family
+        kind: verify
+        description: Only one person from your family (self and spouse) applies.
+        evidence: [{document: "Salient Features of Revised PMEGP", page: 3, quote: "Only one person from one family is eligible for obtaining financial assistance"}]
+      - key: education-for-large-projects
+        kind: verify
+        description: For larger projects you have at least VIII standard pass education.
+        evidence: [{document: "Salient Features of Revised PMEGP", page: 2, quote: "should possess at least VIII standard pass educational qualification"}]

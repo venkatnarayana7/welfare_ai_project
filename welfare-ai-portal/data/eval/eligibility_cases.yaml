@@ -1,0 +1,120 @@
+# Labelled eligibility cases (roadmap phase 4 exit test; DRD s9 "eligibility accuracy >= 0.90").
+#
+# Each case = a citizen profile + the state each named scheme must get. State shorthand:
+#   E eligible   P possibly_eligible   I insufficient_information   N not_eligible
+# `missing:` lists the profile fields the engine must ask for (FR-12 targeted clarification).
+#
+# Labels were reasoned from the conditions in the VERIFIED documents (and the state definitions of DRD s6.2), not copied
+# from the engine's output. They test the matching logic; the CONTENT of each rule is guaranteed separately by
+# `python -m app.eligibility.cli validate` (every rule's quote must exist in its verified document).
+#
+# Reading guide: every scheme here has at least one "please check" condition the profile cannot answer, so the best
+# a profile can reach is P ("possibly eligible"); that is deliberate (the system never overclaims).
+
+cases:
+
+  # ------------------------------------------------------------------ age boundaries
+  - {id: age-0, profile: {age: 0}, expect: {pmegp: N, pmsby: N}}
+  - {id: age-17, profile: {age: 17}, expect: {pmsby: N, pmjjby: N, apy: N, pmegp: N, pm-vishwakarma: N, igndps: N, ignoaps: N, igwps: N}, note: one year below every adult cut-off}
+  - {id: age-18, profile: {age: 18}, expect: {pmsby: P, pmjjby: P, apy: P, pmegp: P, igndps: P, ignoaps: N, igwps: N, pm-vishwakarma: I}, note: first adult age; Vishwakarma still needs occupation}
+  - {id: age-39, profile: {age: 39}, expect: {igwps: N, apy: P}}
+  - {id: age-40, profile: {age: 40}, expect: {igwps: P, apy: P}, note: 40 is inside APY (18-40) and starts IGNWPS}
+  - {id: age-41, profile: {age: 41}, expect: {apy: N, pmjjby: P, igwps: P}}
+  - {id: age-50, profile: {age: 50}, expect: {pmjjby: P, pmsby: P}}
+  - {id: age-51, profile: {age: 51}, expect: {pmjjby: N, pmsby: P}}
+  - {id: age-59, profile: {age: 59}, expect: {ignoaps: N, pmsby: P}}
+  - {id: age-60, profile: {age: 60}, expect: {ignoaps: P, pmsby: P}}
+  - {id: age-70, profile: {age: 70}, expect: {pmsby: P, ignoaps: P}}
+  - {id: age-71, profile: {age: 71}, expect: {pmsby: N, ignoaps: P}}
+  - {id: age-80, profile: {age: 80}, expect: {ignoaps: P, igwps: P, igndps: P}, note: 80+ still eligible (higher central amount)}
+
+  # ------------------------------------------------------------------ missing information (FR-12)
+  - id: empty-profile
+    profile: {}
+    expect: {pm-kisan: I, pm-svanidhi: I, ntr-bharosa: I, ignoaps: I, igwps: I, igndps: I, nfbs: P, pmsby: I, pmjjby: I, apy: I, pm-jay: P, pmay-u2: I, pmay-g: I, vb-g-ram-g: I, pm-vishwakarma: I, pmegp: I}
+    missing: {pmsby: [age], pmegp: [age], pm-svanidhi: [occupation], pm-kisan: [occupation], ntr-bharosa: [location], vb-g-ram-g: [location], pmay-g: [location], pmay-u2: [location, income_band], pm-vishwakarma: [age, occupation]}
+    note: nothing known - only schemes with no checkable condition (NFBS, PM-JAY) can say "possibly"
+  - id: only-age-30
+    profile: {age: 30}
+    expect: {pm-kisan: I, pm-vishwakarma: I, pmay-u2: I, ntr-bharosa: I, apy: P, pmsby: P, ignoaps: N}
+    missing: {pm-kisan: [occupation], pm-vishwakarma: [occupation], pmay-u2: [location, income_band]}
+  - id: only-state-ap
+    profile: {location: Andhra Pradesh}
+    expect: {ntr-bharosa: P, pmay-g: I, vb-g-ram-g: I}
+    missing: {pmay-g: [location]}
+    note: the state is known but rural/urban is not
+  - id: only-urban
+    profile: {area_type: urban}
+    expect: {pmay-u2: I, pmay-g: N, vb-g-ram-g: N, pm-svanidhi: I}
+    missing: {pmay-u2: [income_band]}
+  - id: only-income-above-9
+    profile: {income_band: above_9_lakh}
+    expect: {pmay-u2: N}
+    note: income alone already rules PMAY-U 2.0 out, even with the area unknown
+  - id: only-income-3-6
+    profile: {income_band: 3_to_6_lakh}
+    expect: {pmay-u2: I}
+    missing: {pmay-u2: [location]}
+
+  # ------------------------------------------------------------------ area and state
+  - {id: rural-andhra, profile: {area_type: rural, location: Andhra Pradesh}, expect: {pmay-g: P, vb-g-ram-g: P, pmay-u2: N, ntr-bharosa: P}}
+  - {id: urban-andhra-low-income, profile: {area_type: urban, location: Andhra Pradesh, income_band: up_to_3_lakh}, expect: {pmay-u2: P, pmay-g: N, vb-g-ram-g: N, ntr-bharosa: P}}
+  - {id: urban-6-to-9, profile: {area_type: urban, income_band: 6_to_9_lakh}, expect: {pmay-u2: P}, note: MIG upper limit is inclusive}
+  - {id: urban-above-9, profile: {area_type: urban, income_band: above_9_lakh}, expect: {pmay-u2: N}}
+  - {id: rural-low-income, profile: {area_type: rural, income_band: up_to_3_lakh}, expect: {pmay-u2: N, pmay-g: P}}
+  - {id: telangana, profile: {location: Telangana}, expect: {ntr-bharosa: N}, note: an Andhra Pradesh scheme}
+  - {id: tamil-nadu-rural, profile: {location: Tamil Nadu, area_type: rural}, expect: {ntr-bharosa: N, pmay-g: P, vb-g-ram-g: P}}
+
+  # ------------------------------------------------------------------ occupation
+  - {id: street-vendor, profile: {occupation: street_vendor}, expect: {pm-svanidhi: P, pm-kisan: P, pm-vishwakarma: I}}
+  - {id: self-employed-35, profile: {occupation: self_employed, age: 35}, expect: {pm-svanidhi: P, pmegp: P, pm-vishwakarma: P}}
+  - {id: student-20, profile: {occupation: student, age: 20}, expect: {pm-svanidhi: N, pm-vishwakarma: P, pm-kisan: P, pmegp: P}}
+  - {id: govt-employee-35, profile: {occupation: government_employee, age: 35}, expect: {pm-vishwakarma: N, pm-kisan: P, pm-svanidhi: N}, note: Vishwakarma excludes government service; PM-KISAN has exceptions the profile cannot see}
+  - {id: govt-employee-no-age, profile: {occupation: government_employee}, expect: {pm-vishwakarma: N}, note: the exclusion decides without knowing the age}
+  - {id: professional-40, profile: {occupation: professional, age: 40}, expect: {pm-kisan: N, pm-vishwakarma: P, pm-svanidhi: N}}
+  - {id: farmer-only, profile: {occupation: farmer}, expect: {pm-kisan: P, pm-svanidhi: N}}
+  - {id: artisan-30, profile: {occupation: artisan, age: 30}, expect: {pm-vishwakarma: P}}
+  - {id: weaver-45-ap, profile: {occupation: weaver, age: 45, location: Andhra Pradesh}, expect: {ntr-bharosa: P, apy: N, pm-vishwakarma: P}}
+  - {id: retired-62, profile: {occupation: retired_pensioner, age: 62}, expect: {ignoaps: P, pm-kisan: P, pm-svanidhi: N, pm-vishwakarma: P}}
+
+  # ------------------------------------------------------------------ whole citizens
+  - id: farmer-32-andhra
+    profile: {age: 32, occupation: farmer, income_band: up_to_3_lakh, location: Andhra Pradesh, area_type: rural, social_category: obc}
+    expect: {pm-kisan: P, pm-svanidhi: N, ntr-bharosa: P, ignoaps: N, igwps: N, igndps: P, nfbs: P, pmsby: P, pmjjby: P, apy: P, pm-jay: P, pmay-u2: N, pmay-g: P, vb-g-ram-g: P, pm-vishwakarma: P, pmegp: P}
+    note: the paper's own example - a 32-year-old low-income farmer in Andhra Pradesh
+  - id: pensioner-65-urban
+    profile: {age: 65, occupation: retired_pensioner, income_band: 3_to_6_lakh, location: Andhra Pradesh, area_type: urban, social_category: general}
+    expect: {pm-kisan: P, pm-svanidhi: N, ntr-bharosa: P, ignoaps: P, igwps: P, igndps: P, nfbs: P, pmsby: P, pmjjby: N, apy: N, pm-jay: P, pmay-u2: P, pmay-g: N, vb-g-ram-g: N, pm-vishwakarma: P, pmegp: P}
+  - id: vendor-26-telangana
+    profile: {age: 26, occupation: street_vendor, income_band: up_to_3_lakh, location: Telangana, area_type: urban, social_category: sc}
+    expect: {pm-kisan: P, pm-svanidhi: P, ntr-bharosa: N, ignoaps: N, igwps: N, igndps: P, nfbs: P, pmsby: P, pmjjby: P, apy: P, pm-jay: P, pmay-u2: P, pmay-g: N, vb-g-ram-g: N, pm-vishwakarma: P, pmegp: P}
+  - id: weaver-45-rural-andhra
+    profile: {age: 45, occupation: weaver, income_band: up_to_3_lakh, location: Andhra Pradesh, area_type: rural, social_category: obc}
+    expect: {pm-kisan: P, pm-svanidhi: N, ntr-bharosa: P, ignoaps: N, igwps: P, igndps: P, pmsby: P, pmjjby: P, apy: N, pmay-u2: N, pmay-g: P, vb-g-ram-g: P, pm-vishwakarma: P, pmegp: P}
+  - id: private-employee-30-karnataka
+    profile: {age: 30, occupation: private_employee, income_band: above_9_lakh, location: Karnataka, area_type: urban, social_category: general}
+    expect: {pm-kisan: P, pm-svanidhi: N, ntr-bharosa: N, ignoaps: N, igwps: N, igndps: P, pmsby: P, pmjjby: P, apy: P, pmay-u2: N, pmay-g: N, vb-g-ram-g: N, pm-vishwakarma: P, pmegp: P}
+  - id: doctor-40-delhi
+    profile: {age: 40, occupation: professional, income_band: above_9_lakh, location: Delhi, area_type: urban, social_category: general}
+    expect: {pm-kisan: N, pm-svanidhi: N, pmay-u2: N, apy: P, pmjjby: P, pm-vishwakarma: P, pmegp: P}
+  - id: student-19-up-rural
+    profile: {age: 19, occupation: student, income_band: up_to_3_lakh, location: Uttar Pradesh, area_type: rural, social_category: st}
+    expect: {pm-kisan: P, pm-svanidhi: N, ntr-bharosa: N, ignoaps: N, igwps: N, igndps: P, pmsby: P, pmjjby: P, apy: P, pmay-u2: N, pmay-g: P, vb-g-ram-g: P, pm-vishwakarma: P, pmegp: P}
+  - id: govt-employee-35-rural-andhra
+    profile: {age: 35, occupation: government_employee, income_band: 6_to_9_lakh, location: Andhra Pradesh, area_type: rural, social_category: general}
+    expect: {pm-kisan: P, pm-svanidhi: N, ntr-bharosa: P, pm-vishwakarma: N, pmay-u2: N, pmay-g: P, vb-g-ram-g: P, apy: P, pmjjby: P, pmsby: P, pmegp: P}
+  - id: homemaker-52-odisha
+    profile: {age: 52, occupation: homemaker, income_band: up_to_3_lakh, location: Odisha, area_type: rural, social_category: sc}
+    expect: {igwps: P, ignoaps: N, apy: N, pmjjby: N, pmsby: P, pmay-g: P, vb-g-ram-g: P, ntr-bharosa: N, pm-svanidhi: N, pm-vishwakarma: P, pmegp: P}
+  - id: daily-wage-28-maharashtra
+    profile: {age: 28, occupation: daily_wage_labourer, income_band: up_to_3_lakh, location: Maharashtra, area_type: urban}
+    expect: {pm-kisan: P, pm-svanidhi: N, pmay-u2: P, pmay-g: N, vb-g-ram-g: N, apy: P, pm-vishwakarma: P, pmegp: P, ntr-bharosa: N}
+  - id: unemployed-22-bihar-no-income
+    profile: {age: 22, occupation: unemployed, location: Bihar, area_type: rural}
+    expect: {pmay-g: P, vb-g-ram-g: P, pmay-u2: N, pmegp: P, pm-vishwakarma: P, pm-svanidhi: N, pm-kisan: P}
+  - id: fisherman-55-rural-andhra
+    profile: {age: 55, occupation: fisherman, location: Andhra Pradesh, area_type: rural, income_band: up_to_3_lakh}
+    expect: {ntr-bharosa: P, apy: N, pmjjby: N, pmsby: P, ignoaps: N, igwps: P}
+  - id: artisan-38-rajasthan-urban
+    profile: {age: 38, occupation: artisan, location: Rajasthan, area_type: urban, income_band: 3_to_6_lakh}
+    expect: {pm-vishwakarma: P, pmay-u2: P, apy: P, pm-svanidhi: N, pmegp: P}

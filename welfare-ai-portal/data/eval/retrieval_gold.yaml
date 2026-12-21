@@ -1,0 +1,250 @@
+# Retrieval gold set (roadmap phase 3 exit test; DRD s9 Recall@K / Precision@K).
+#
+# Each question names the document that should answer it (`doc` = substring of the document title) and,
+# where useful, a fact the retrieved chunk must contain (`contains` = any one of the strings).
+# Labels are checked against the loaded documents before every run (python -m app.rag.cli eval), so a wrong
+# label cannot hide as a retrieval failure.
+#
+# Written by reading the verified documents, NOT by looking at what the retriever returns.
+# Telugu questions test cross-language retrieval (Telugu question -> English official document);
+# their wording should be reviewed by a native speaker (the expected evidence does not depend on wording).
+
+questions:
+
+  # ----------------------------------------------------------------- PM-KISAN (Financial Assistance)
+  - id: kisan-amount
+    query: How much money do farmers get every year under PM-KISAN?
+    expect: [{doc: PM-KISAN, contains: ["6000", "6,000"]}]
+  - id: kisan-instalments
+    query: In how many instalments is the PM-KISAN money paid, and how often?
+    expect: [{doc: PM-KISAN, contains: ["four months", "three equal"]}]
+  - id: kisan-eligible
+    query: Who is eligible for PM-KISAN benefits?
+    expect: [{doc: PM-KISAN, contains: ["eligible"]}]
+  - id: kisan-excluded
+    query: Which categories of people are not eligible for PM-KISAN?
+    expect: [{doc: PM-KISAN, contains: ["Institutional", "income tax", "Constitutional"]}]
+  - id: kisan-aadhaar
+    query: Is Aadhaar mandatory to get the PM-KISAN benefit?
+    expect: [{doc: PM-KISAN, contains: ["Aadhaar"]}]
+  - id: kisan-land-transfer
+    query: What happens to PM-KISAN eligibility when cultivable land is transferred on death of the owner?
+    expect: [{doc: "PM-KISAN Clarification", contains: ["succession", "death"]}]
+  - id: kisan-family
+    query: How does PM-KISAN define a farmer's family?
+    expect: [{doc: PM-KISAN, contains: ["husband", "minor children", "family"]}]
+  - id: kisan-grievance
+    query: Where can a farmer complain if the PM-KISAN payment is not received?
+    expect: [{doc: PM-KISAN, contains: ["grievance", "Grievance"]}]
+
+  # ----------------------------------------------------------------- Social Security
+  - id: ap-pension-old-age
+    query: What is the monthly old age pension in Andhra Pradesh after the 2024 increase?
+    expect: [{doc: "G.O.Ms.No.43", contains: ["4000"]}]
+  - id: ap-pension-name
+    query: What is the name of the Andhra Pradesh social security pension scheme now?
+    expect: [{doc: "G.O.Ms.No.43", contains: ["NTR Bharosa"]}]
+  - id: ap-pension-categories
+    query: Which categories of pensioners got a higher pension in Andhra Pradesh, such as widows and weavers?
+    expect: [{doc: "G.O.Ms.No.43", contains: ["Widow", "Weaver"]}]
+  - id: nsap-components
+    query: What pension schemes come under the National Social Assistance Programme?
+    expect: [{doc: National Social Assistance Programme, contains: ["IGNOAPS", "IGNWPS", "IGNDPS"]}]
+  - id: nsap-old-age
+    query: Who can get the Indira Gandhi old age pension and at what age?
+    expect: [{doc: National Social Assistance Programme, contains: ["IGNOAPS"]}]
+  - id: nsap-family-benefit
+    query: Is there a benefit for a family when the main earning member dies?
+    expect: [{doc: National Social Assistance Programme, contains: ["Family Benefit", "NFBS"]}]
+  - id: apy-age
+    query: What is the age limit to join the Atal Pension Yojana?
+    expect: [{doc: PMSBY, contains: ["18", "40"]}]
+  - id: suraksha-premium
+    query: What is the yearly premium of the Pradhan Mantri Suraksha Bima Yojana accident insurance?
+    expect: [{doc: PMSBY, contains: ["Rs. 12", "Rs.12", "12"]}]
+
+  # ----------------------------------------------------------------- Healthcare
+  - id: pmjay-identification
+    query: How is a family identified as eligible for the Ayushman Bharat PM-JAY e-card?
+    expect: [{doc: Beneficiary Identification, contains: ["SECC", "identification"]}]
+  - id: pmjay-bring
+    query: What should a beneficiary bring to be identified for Ayushman Bharat?
+    expect: [{doc: Beneficiary Identification, contains: ["bring", "Aadhaar", "document"]}]
+  - id: pmjay-add-member
+    query: Can a new family member be added to an existing Ayushman Bharat family?
+    expect: [{doc: Beneficiary Identification, contains: ["addition", "Addition", "added"]}]
+  - id: pmjay-arogya-mitra
+    query: What does a Pradhan Mantri Arogya Mitra do in a hospital?
+    expect: [{doc: Arogya Mitra, contains: ["Arogya Mitra"]}]
+  - id: pmjay-helpdesk
+    query: Where is the Ayushman Bharat help desk in a hospital?
+    expect: [{doc: Arogya Mitra, contains: ["Help Desk", "help desk", "Kiosk"]}]
+  - id: pmjay-cover
+    query: How much health coverage does a family get per year under PM-JAY?
+    expect: [{doc: AB PM-JAY, contains: ["5,00,000", "5 lakh", "500,000"]}]
+
+  # ----------------------------------------------------------------- Housing
+  - id: pmayu-eligibility
+    query: Who is eligible to buy or build a house under PMAY-Urban 2.0?
+    expect: [{doc: PMAY-Urban 2.0, contains: ["Eligibility", "EWS"]}]
+  - id: pmayu-ews-income
+    query: What is the annual income limit for EWS households in PMAY-Urban 2.0?
+    expect: [{doc: PMAY-Urban 2.0, contains: ["3 lakh"]}]
+  - id: pmayu-iss-limits
+    query: What is the maximum loan and house value that qualifies for the interest subsidy under PMAY-Urban 2.0?
+    expect: [{doc: "PMAY-Urban 2.0 Scheme Guidelines", contains: ["25 lakh", "35 lakh"]}]
+  - id: pmayu-iss-subsidy
+    query: What is the maximum interest subsidy a family can receive under PMAY-Urban 2.0?
+    expect: [{doc: "PMAY-Urban 2.0 Scheme Guidelines", contains: ["1.80 lakh"]}]
+  - id: pmayu-mig-income
+    query: Up to what annual household income is a middle income group family eligible under PMAY-Urban 2.0?
+    expect: [{doc: "PMAY-Urban 2.0 Scheme Guidelines", contains: ["9 lakh"]}]
+  - id: pmayg-completed
+    query: How many rural houses have been completed under PMAY-Gramin?
+    expect: [{doc: "PMAY-G: Advancing", contains: ["2.99 crore", "completed"]}]
+  - id: pmayg-selection
+    query: How are beneficiaries selected for the rural housing scheme PMAY-G?
+    expect: [{doc: PMAY-G, contains: ["SECC", "selected", "selection"]}]
+  - id: pmayg-monitoring
+    query: How is the construction of PMAY-G houses monitored with technology?
+    expect: [{doc: PMAY-G, contains: ["geo-tag", "AI", "Awaas"]}]
+
+  # ----------------------------------------------------------------- Financial Assistance (street vendors)
+  - id: svanidhi-first-loan
+    query: What is the first loan amount for street vendors under PM SVANidhi?
+    expect: [{doc: SVANidhi, contains: ["15,000"]}]
+  - id: svanidhi-third-loan
+    query: How much is the third loan for a street vendor who repaid on time?
+    expect: [{doc: SVANidhi, contains: ["50,000"]}]
+  - id: svanidhi-period
+    query: Until when can street vendors get loans under the restructured SVANidhi scheme?
+    expect: [{doc: SVANidhi, contains: ["2030"]}]
+  - id: svanidhi-credit-card
+    query: Do street vendors get a credit card under PM SVANidhi?
+    expect: [{doc: SVANidhi, contains: ["Credit Card", "credit card"]}]
+
+  # ----------------------------------------------------------------- Telugu questions (cross-language)
+  - id: te-kisan-amount
+    language: te
+    query: రైతులకు ఏడాదికి ఎంత ఆర్థిక సహాయం అందుతుంది?
+    expect: [{doc: PM-KISAN, contains: ["6000", "6,000"]}]
+  - id: te-pension-amount
+    language: te
+    query: వృద్ధాప్య పింఛను ఎంత ఇస్తారు?
+    expect: [{doc: "G.O.Ms.No.43", contains: ["4000"]}, {doc: National Social Assistance Programme, contains: ["IGNOAPS"]}]
+  - id: te-ayushman-card
+    language: te
+    query: ఆయుష్మాన్ భారత్ కార్డు కోసం ఎలా గుర్తిస్తారు?
+    expect: [{doc: AB PM-JAY, contains: ["identification", "SECC", "e-card"]}]
+  - id: te-svanidhi
+    language: te
+    query: వీధి వ్యాపారులకు రుణం ఎంత లభిస్తుంది?
+    expect: [{doc: SVANidhi, contains: ["15,000", "loan"]}]
+  - id: te-pmay-urban
+    language: te
+    query: పట్టణ పేదలు ఇల్లు కట్టుకోవడానికి ఎవరు అర్హులు?
+    expect: [{doc: PMAY-Urban 2.0, contains: ["EWS", "Eligibility"]}]
+  - id: te-pmay-gramin
+    language: te
+    query: గ్రామీణ ప్రాంతాల్లో ఎన్ని ఇళ్లు పూర్తయ్యాయి?
+    expect: [{doc: "PMAY-G: Advancing", contains: ["completed", "2.99 crore"]}]
+
+  # ----------------------------------------------------------------- Employment (added after the employment documents were verified)
+  - id: vbgramg-days
+    query: How many days of guaranteed wage employment does a rural household get under the VB-G RAM G Act?
+    expect: [{doc: G RAM G, contains: ["125 days"]}]
+  - id: vbgramg-start
+    query: From which date did the VB-G RAM G Act come into force?
+    expect: [{doc: Gazette notification, contains: ["1st day of July"]}]
+  - id: vbgramg-allowance
+    query: What unemployment allowance is paid if work is not provided under VB-G RAM G?
+    expect: [{doc: G RAM G, contains: ["unemployment allowance"]}]
+  - id: vbgramg-funding
+    query: How is the cost of the rural employment guarantee shared between the Centre and the states?
+    expect: [{doc: G RAM G, contains: ["60:40"]}]
+  - id: vbgramg-jobcard
+    query: Do the old MGNREGA job cards still work under the new Act?
+    expect: [{doc: G RAM G, contains: ["continue to remain valid"]}]
+  - id: vbgramg-act-delay
+    query: Within how many days must work be provided after an application under the VB-G RAM G Act before an unemployment allowance is due?
+    expect: [{doc: "VB-G RAM G Act, 2025 (Act No. 36", contains: ["fifteen days"]}]
+  - id: vbgramg-act-guarantee
+    query: What does the text of the VB-G RAM G Act guarantee to every rural household?
+    expect: [{doc: "VB-G RAM G Act, 2025 (Act No. 36", contains: ["one hundred and twenty-five days"]}]
+  - id: pmjay70-topup
+    query: How much extra health cover do senior citizens aged 70 and above get if their family is already in PM-JAY?
+    expect: [{doc: "expansion of AB PM-JAY to Senior Citizens", contains: ["shared top-up cover"]}]
+  - id: pmjay70-aadhaar
+    query: Which document proves age for the PM-JAY 70 plus enrolment?
+    expect: [{doc: "expansion of AB PM-JAY to Senior Citizens", contains: ["Aadhaar"]}]
+  - id: pmjay70-private-insurance
+    query: Does having a private health insurance policy stop a senior citizen from getting PM-JAY?
+    expect: [{doc: "expansion of AB PM-JAY to Senior Citizens", contains: ["would not be a bar"]}]
+  - id: pmjay70-cghs
+    query: A senior citizen is already covered by CGHS or ECHS. Can they also use PM-JAY?
+    expect: [{doc: "expansion of AB PM-JAY to Senior Citizens", contains: ["one-time and final"]}]
+  - id: pmis-round2-roles
+    query: How many internship roles for ITI holders were offered in round two of the PM Internship pilot?
+    expect: [{doc: "Empowering Youth, Enabling Careers", contains: ["23,000"]}]
+  - id: nsap-ignoaps
+    query: What is the eligible age and monthly pension under the Indira Gandhi National Old Age Pension Scheme as per the Ministry guidelines?
+    expect: [{doc: "Guidelines, Ministry of Rural Development, October 2014", contains: ["The eligible age for IGNOAPS is 60 years"]}]
+  - id: nsap-nfbs
+    query: How much lump sum does the National Family Benefit Scheme give when the bread-winner dies?
+    expect: [{doc: "Guidelines, Ministry of Rural Development, October 2014", contains: ["Rs. 20000"]}]
+  - id: nsap-disability
+    query: What disability level is needed for the Indira Gandhi National Disability Pension?
+    expect: [{doc: "Guidelines, Ministry of Rural Development, October 2014", contains: ["80%"]}]
+  - id: nsap-sanction-time
+    query: Within how many days must an NSAP pension application be sanctioned or rejected?
+    expect: [{doc: "Guidelines, Ministry of Rural Development, October 2014", contains: ["sanction or rejection"]}]
+  - id: vishwakarma-voucher
+    query: How much money does PM Vishwakarma give artisans to buy tools?
+    expect: [{doc: PM Vishwakarma, contains: ["15,000"]}]
+  - id: vishwakarma-interest
+    query: What interest rate is charged on PM Vishwakarma loans?
+    expect: [{doc: PM Vishwakarma, contains: ["5%"]}]
+  - id: vishwakarma-trades
+    query: How many traditional trades are covered under PM Vishwakarma?
+    expect: [{doc: PM Vishwakarma, contains: ["18 traditional", "18 trades"]}]
+  - id: pmegp-age
+    query: What is the minimum age to apply for PMEGP and is there an income limit?
+    expect: [{doc: PMEGP, contains: ["18 years"]}]
+  - id: pmegp-subsidy
+    query: What subsidy does PMEGP give to a general category entrepreneur in a rural area?
+    expect: [{doc: PMEGP, contains: ["25%"]}]
+  - id: pmegp-max-cost
+    query: What is the maximum project cost under PMEGP?
+    expect: [{doc: PMEGP, contains: ["50 lakh", "50 Lakh"]}]
+  - id: pmegp-education
+    query: Is any educational qualification needed for a large PMEGP project?
+    expect: [{doc: PMEGP, contains: ["VIII"]}]
+  - id: te-vbgramg-days
+    language: te
+    query: గ్రామీణ ఉపాధి హామీ కింద ఏడాదికి ఎన్ని రోజుల పని హామీ ఇస్తారు?
+    expect: [{doc: G RAM G, contains: ["125 days"]}]
+  - id: te-vishwakarma
+    language: te
+    query: విశ్వకర్మ పథకం కింద పనిముట్ల కొనుగోలుకు ఎంత సహాయం ఇస్తారు?
+    expect: [{doc: PM Vishwakarma, contains: ["15,000"]}]
+  - id: te-pmegp
+    language: te
+    query: స్వయం ఉపాధి కోసం రుణంపై ఎంత సబ్సిడీ లభిస్తుంది?
+    expect: [{doc: PMEGP, contains: ["subsidy", "Subsidy"]}]
+
+# ----------------------------------------------------------------------------------------------------------
+# OUT-OF-SCOPE questions: the verified documents contain NO answer. The grounding guard (DRD s6.2, s10
+# "Question outside corpus") must refuse these instead of showing unrelated passages as evidence.
+# They are used to calibrate the weak-evidence threshold, never for Recall/Precision.
+negatives:
+  - {id: neg-passport, language: en, query: "How do I apply for a passport and how long does it take?"}
+  - {id: neg-cricket, language: en, query: "Who won the cricket world cup final?"}
+  - {id: neg-gold-price, language: en, query: "What is the price of gold today in Hyderabad?"}
+  - {id: neg-driving-licence, language: en, query: "What documents are needed to renew a driving licence?"}
+  - {id: neg-income-tax, language: en, query: "How do I file my income tax return online?"}
+  - {id: neg-recipe, language: en, query: "How do I cook hyderabadi biryani at home?"}
+  - {id: neg-weather, language: en, query: "Will it rain in Visakhapatnam tomorrow?"}
+  - {id: neg-ration-card, language: en, query: "How do I apply for a new white ration card?"}
+  - {id: neg-te-passport, language: te, query: "పాస్‌పోర్ట్ కోసం ఎలా దరఖాస్తు చేయాలి?"}
+  - {id: neg-te-cricket, language: te, query: "క్రికెట్ ప్రపంచ కప్ ఎవరు గెలిచారు?"}
+  - {id: neg-te-weather, language: te, query: "రేపు విశాఖపట్నంలో వర్షం పడుతుందా?"}
